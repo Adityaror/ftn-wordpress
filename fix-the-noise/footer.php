@@ -58,10 +58,11 @@ $footer_data  = $ftn_data['footerData'];
                     <ul class="space-y-3">
                         <?php foreach ( $footer_data['productLinks'] as $idx => $label ) : ?>
                             <li>
-                                <span
+                                <a
+                                    href="<?php echo esc_url( ftn_products_page_url() ); ?>"
                                     data-ftn-setting="footer_prod_link_<?php echo esc_attr( $idx ); ?>"
                                     class="font-infini text-[12px] uppercase tracking-[1.4px] text-white/75 hover:text-white transition-colors link-animated cursor-pointer"
-                                ><?php echo esc_html( $label ); ?></span>
+                                ><?php echo esc_html( $label ); ?></a>
                             </li>
                         <?php endforeach; ?>
                     </ul>

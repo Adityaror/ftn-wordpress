@@ -108,8 +108,7 @@ get_header();
                             <!-- Dual Sharp-Cornered CTAs (0px border-radius) -->
                             <div class="flex flex-wrap items-center gap-4">
                                 <a
-                                    href="#discover"
-                                    data-action="open-cart"
+                                    href="<?php echo esc_url( ftn_products_page_url() ); ?>"
                                     class="inline-flex items-center justify-center h-[48px] sm:h-[52px] px-8 bg-[#D3322A] hover:bg-[#b82821] text-white font-infini text-[12px] sm:text-[13px] font-semibold uppercase tracking-[2px] transition-colors rounded-none cursor-pointer"
                                 >
                                     <span data-ftn-setting="hero_s<?php echo esc_attr( $s_num ); ?>_cta_primary"><?php echo esc_html( $slide['ctaPrimary'] ); ?></span>
@@ -182,6 +181,7 @@ get_header();
                     ?>
                         <div
                             data-ftn-img-key="bento_<?php echo esc_attr( $ckey ); ?>_image"
+                            data-navigate-url="<?php echo esc_url( ftn_products_page_url() ); ?>"
                             class="ftn-bento-card ftn-editable-image-container group relative block w-full overflow-hidden bg-[#121212] cursor-pointer <?php echo esc_attr( $item['height'] ); ?>"
                         >
                             <img
@@ -224,6 +224,7 @@ get_header();
                     ?>
                         <div
                             data-ftn-img-key="bento_<?php echo esc_attr( $ckey ); ?>_image"
+                            data-navigate-url="<?php echo esc_url( ftn_products_page_url() ); ?>"
                             class="ftn-bento-card ftn-editable-image-container group relative block w-full overflow-hidden bg-[#121212] cursor-pointer <?php echo esc_attr( $item['height'] ); ?>"
                         >
                             <img
@@ -297,28 +298,28 @@ get_header();
     </section>
 
     <!-- ======================================================================= -->
-    <!-- SECTION 4: DISCOVER (Tabbed 4-Column Audio Cable Grid)                  -->
+    <!-- SECTION 4: DISCOVER COLLECTION (3-Tab Interactive 4-Column Product Grid) -->
     <!-- ======================================================================= -->
     <section
         id="discover"
         class="bg-[#FEF8F4] py-16 md:py-24 px-5 md:px-10"
     >
         <div class="max-w-[1600px] mx-auto">
-            <header class="text-center mb-8 md:mb-10">
-                <p
+            <header class="text-center mb-10 md:mb-12">
+                <h2
                     data-ftn-setting="discover_eyebrow"
                     class="font-infini text-[11px] md:text-[12px] uppercase tracking-[2px] text-[#D3322A] font-semibold mb-2"
-                ><?php echo esc_html( ftn_mod( 'discover_eyebrow' ) ); ?></p>
+                ><?php echo esc_html( ftn_mod( 'discover_eyebrow' ) ); ?></h2>
                 <h3
                     data-ftn-setting="discover_heading"
-                    class="font-heroine text-[28px] sm:text-[36px] lg:text-[44px] leading-[1.08] tracking-[-1px] text-[#282828] mb-6"
+                    class="font-heroine text-[28px] sm:text-[36px] lg:text-[44px] leading-[1.08] tracking-[-1px] text-[#282828]"
                 ><?php echo esc_html( ftn_mod( 'discover_heading' ) ); ?></h3>
 
-                <!-- 3 Horizontal Category Tab Triggers -->
+                <!-- 3-Tab Filter Bar with Animated Crimson Active Indicator -->
                 <div
                     role="tablist"
                     aria-label="Discover audio cable categories"
-                    class="flex flex-wrap items-center justify-center gap-6 sm:gap-10 border-b border-[#DED9D5]/60 max-w-fit mx-auto"
+                    class="mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10 border-b border-[#DED9D5]/80 pb-0"
                 >
                     <?php foreach ( $discover_tabs as $t_idx => $tab ) :
                         $is_active = ( 0 === $t_idx );
@@ -329,7 +330,7 @@ get_header();
                             tabindex="0"
                             aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>"
                             data-discover-tab="<?php echo esc_attr( $tab['id'] ); ?>"
-                            class="ftn-discover-tab-btn pb-3 font-infini text-[12px] sm:text-[13px] uppercase tracking-[1.8px] transition-all relative cursor-pointer <?php echo $is_active ? 'text-[#282828] font-semibold' : 'text-[#282828]/60 hover:text-[#282828]'; ?>"
+                            class="ftn-discover-tab-btn pb-3.5 font-infini text-[11px] sm:text-[12px] uppercase tracking-[1.8px] transition-all relative cursor-pointer <?php echo $is_active ? 'text-[#282828] font-bold' : 'text-[#282828]/60 hover:text-[#282828]'; ?>"
                         >
                             <span data-ftn-setting="discover_tab_<?php echo esc_attr( $tab_num ); ?>_label"><?php echo esc_html( $tab['label'] ); ?></span>
                             <span
@@ -340,81 +341,89 @@ get_header();
                 </div>
             </header>
 
-            <!-- 4-Column Desktop Product Panels -->
+            <!-- 4-Column Product Grid Panels -->
             <?php foreach ( $discover_tabs as $t_idx => $tab ) :
                 $is_active = ( 0 === $t_idx );
             ?>
                 <div
+                    class="ftn-discover-panel grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12 <?php echo $is_active ? '' : 'hidden'; ?>"
                     data-discover-panel="<?php echo esc_attr( $tab['id'] ); ?>"
-                    class="ftn-discover-panel <?php echo $is_active ? 'grid' : 'hidden'; ?> grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 mt-8 md:mt-12"
                 >
                     <?php foreach ( $tab['products'] as $product ) :
                         $pkey = $product['key'];
                     ?>
-                        <article class="group flex flex-col bg-[#FEF8F4]">
-                            <!-- Square 1:1 Image Frame with Primary-to-Hover Swap & Corner Technical Badges -->
+                        <article class="group flex flex-col">
+                            <!-- 1:1 Square Product Media Box -->
                             <div
                                 data-add-product="<?php echo esc_attr( $product['id'] ); ?>"
                                 data-ftn-img-key="prod_<?php echo esc_attr( $pkey ); ?>_primary_image"
-                                class="ftn-product-media-box ftn-editable-image-container relative w-full aspect-square overflow-hidden bg-[#F5F2EE] mb-3.5 cursor-pointer border border-[#DED9D5]/60"
+                                class="ftn-product-media-box ftn-editable-image-container relative w-full aspect-square overflow-hidden bg-[#F5F2EE] mb-4 cursor-pointer"
                             >
                                 <img
                                     src="<?php echo esc_url( $product['primaryImage'] ); ?>"
                                     alt="<?php echo esc_attr( $product['title'] ); ?>"
                                     data-ftn-src="prod_<?php echo esc_attr( $pkey ); ?>_primary_image"
                                     loading="lazy"
-                                    class="w-full h-full object-cover object-center transition-opacity duration-500 ease-in-out group-hover:opacity-0"
+                                    class="w-full h-full object-cover object-center transition-opacity duration-500 group-hover:opacity-0"
                                 />
                                 <img
                                     src="<?php echo esc_url( $product['hoverImage'] ); ?>"
-                                    alt="<?php echo esc_attr( $product['title'] . ' studio detail' ); ?>"
+                                    alt="<?php echo esc_attr( $product['title'] . ' detail view' ); ?>"
                                     data-ftn-src="prod_<?php echo esc_attr( $pkey ); ?>_hover_image"
                                     loading="lazy"
-                                    class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:scale-[1.03]"
+                                    class="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:scale-[1.03]"
                                 />
 
+                                <!-- Top-Left Technical Spec Badge -->
                                 <div
                                     data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_spec_badge"
-                                    class="absolute top-0 right-0 z-10 bg-[#121212] text-white px-2.5 py-1.5 font-infiniBold text-[10px] sm:text-[11px] uppercase tracking-[1.4px] leading-none"
+                                    class="absolute top-3 left-3 z-10 bg-[#121212]/90 text-white px-2.5 py-1 font-infiniBold text-[10px] uppercase tracking-[1.4px]"
                                 ><?php echo esc_html( $product['specBadge'] ); ?></div>
 
-                                <div class="absolute bottom-2.5 left-2.5 z-10 bg-[#FEF8F4]/95 border border-[#282828]/25 text-[#282828] px-2 py-1 font-infiniBold text-[9px] sm:text-[10px] uppercase tracking-[1.2px] flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#D3322A]"></span>
-                                    <span data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_shielding_tag"><?php echo esc_html( $product['shieldingTag'] ); ?></span>
+                                <!-- Desktop Hover Quick-Add Bar -->
+                                <div class="hidden lg:block absolute inset-x-3 bottom-3 z-20 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                                    <button
+                                        type="button"
+                                        data-add-product="<?php echo esc_attr( $product['id'] ); ?>"
+                                        class="w-full h-[44px] bg-[#FEF8F4]/95 hover:bg-[#121212] text-[#282828] hover:text-white border border-[#282828] font-infini text-[12px] font-semibold uppercase tracking-[1.8px] transition-colors"
+                                    >
+                                        <span data-ftn-setting="discover_card_cta"><?php echo esc_html( ftn_mod( 'discover_card_cta' ) ); ?></span>
+                                    </button>
                                 </div>
 
+                                <!-- Mobile/Tablet Touch Quick-Add Button -->
                                 <button
                                     type="button"
                                     data-add-product="<?php echo esc_attr( $product['id'] ); ?>"
-                                    class="absolute bottom-0 left-0 right-0 z-20 bg-[#121212]/95 text-white font-infini text-[11px] uppercase tracking-[1.8px] py-2.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hover:bg-[#D3322A]"
+                                    aria-label="Add <?php echo esc_attr( $product['title'] ); ?> to B2B quote"
+                                    class="lg:hidden absolute bottom-2.5 right-2.5 z-20 w-9 h-9 bg-[#FEF8F4]/95 border border-[#DED9D5] flex items-center justify-center text-[#282828] shadow-sm active:bg-[#121212] active:text-white"
                                 >
-                                    <span data-ftn-setting="discover_card_cta"><?php echo esc_html( ftn_mod( 'discover_card_cta' ) ); ?></span>
+                                    <span class="text-[18px] leading-none font-infini">+</span>
                                 </button>
                             </div>
 
-                            <!-- Left-Aligned Product Metadata Stack -->
-                            <div class="flex flex-col items-start text-left">
-                                <h4
-                                    data-add-product="<?php echo esc_attr( $product['id'] ); ?>"
-                                    class="font-heroineMed text-[14px] sm:text-[15px] leading-[1.45] text-[#282828] mb-1 group-hover:text-[#D3322A] transition-colors cursor-pointer"
-                                >
-                                    <span data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_title"><?php echo esc_html( $product['title'] ); ?></span>
+                            <!-- Left-Aligned Technical Metadata Block -->
+                            <div class="flex flex-col text-left">
+                                <span
+                                    data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_shielding_tag"
+                                    class="font-infiniBold text-[10px] uppercase tracking-[1.5px] text-[#D3322A] mb-1"
+                                ><?php echo esc_html( $product['shieldingTag'] ); ?></span>
+                                <h4 class="font-heroineMed text-[16px] sm:text-[17px] leading-[1.35] text-[#282828] mb-1 group-hover:text-[#D3322A] transition-colors">
+                                    <button
+                                        type="button"
+                                        data-add-product="<?php echo esc_attr( $product['id'] ); ?>"
+                                        class="text-left"
+                                    >
+                                        <span data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_title"><?php echo esc_html( $product['title'] ); ?></span>
+                                    </button>
                                 </h4>
-
                                 <p
                                     data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_net_weight"
-                                    class="font-infini text-[12px] sm:text-[13px] text-[#282828]/80 mb-0.5"
+                                    class="font-infini text-[12px] text-[#282828]/70 mb-1.5"
                                 ><?php echo esc_html( $product['netWeight'] ); ?></p>
-
                                 <p class="font-infini text-[12px] sm:text-[13px] text-[#282828]">
-                                    <strong
-                                        data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_price_formatted"
-                                        class="font-infiniBold font-bold"
-                                    ><?php echo esc_html( $product['priceFormatted'] ); ?></strong>
-                                    <span
-                                        data-ftn-setting="discover_oem_suffix"
-                                        class="text-[11px] sm:text-[12px] text-[#282828]/70"
-                                    ><?php echo esc_html( ftn_mod( 'discover_oem_suffix' ) ); ?></span>
+                                    <span data-ftn-setting="prod_<?php echo esc_attr( $pkey ); ?>_price_formatted" class="font-bold"><?php echo esc_html( $product['priceFormatted'] ); ?></span>
+                                    <span data-ftn-setting="discover_oem_suffix" class="text-[11px] text-[#282828]/60 font-normal ml-1"><?php echo esc_html( ftn_mod( 'discover_oem_suffix' ) ); ?></span>
                                 </p>
                             </div>
                         </article>

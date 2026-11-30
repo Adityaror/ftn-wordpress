@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'FTN_THEME_VERSION', '1.2.0' );
+define( 'FTN_THEME_VERSION', time() );
 define( 'FTN_THEME_DIR', get_template_directory() );
 define( 'FTN_THEME_URI', get_template_directory_uri() );
 
@@ -21,6 +21,158 @@ require_once FTN_THEME_DIR . '/inc/customizer.php';
 function ftn_asset( $relative_path ) {
     return esc_url( FTN_THEME_URI . '/assets/' . ltrim( $relative_path, '/' ) );
 }
+
+/**
+ * Ensure a real published WordPress Page with slug 'products' exists
+ * so WordPress Customizer (Appearance -> Customize) and any live domain hosting
+ * can navigate to, preview, and edit the Products Collection Page automatically.
+ */
+function ftn_get_or_create_products_page_id() {
+    static $cached_id = null;
+    if ( null !== $cached_id ) {
+        return $cached_id;
+    }
+    if ( wp_installing() ) {
+        return 0;
+    }
+
+    $existing = get_page_by_path( 'products', OBJECT, 'page' );
+    if ( ! $existing ) {
+        $page_id = wp_insert_post(
+            array(
+                'post_title'   => 'Products',
+                'post_name'    => 'products',
+                'post_status'  => 'publish',
+                'post_type'    => 'page',
+                'post_content' => '<!-- FIX THE NOISE Dedicated Products Collection Page -->',
+            )
+        );
+        if ( $page_id && ! is_wp_error( $page_id ) ) {
+            update_post_meta( $page_id, '_wp_page_template', 'page-products.php' );
+            $cached_id = (int) $page_id;
+            return $cached_id;
+        }
+        return 0;
+    }
+
+    if ( 'publish' !== $existing->post_status ) {
+        wp_update_post(
+            array(
+                'ID'          => $existing->ID,
+                'post_status' => 'publish',
+            )
+        );
+    }
+    update_post_meta( $existing->ID, '_wp_page_template', 'page-products.php' );
+    $cached_id = (int) $existing->ID;
+    return $cached_id;
+}
+add_action( 'init', 'ftn_get_or_create_products_page_id', 5 );
+
+/**
+ * Flush rewrite rules and ensure Products page exists when theme is activated.
+ */
+function ftn_on_theme_activation() {
+    ftn_get_or_create_products_page_id();
+    flush_rewrite_rules( false );
+}
+add_action( 'after_switch_theme', 'ftn_on_theme_activation' );
+
+/**
+ * Register 'view' query var so WordPress and caching plugins recognize it natively.
+ */
+function ftn_register_query_vars( $vars ) {
+    $vars[] = 'view';
+    return $vars;
+}
+add_filter( 'query_vars', 'ftn_register_query_vars' );
+
+/**
+ * Determine whether the current request should display the dedicated Products Collection Page.
+ */
+function ftn_is_products_page() {
+    if ( isset( $_GET['view'] ) && 'products' === sanitize_key( wp_unslash( $_GET['view'] ) ) ) {
+        return true;
+    }
+    if ( function_exists( 'get_query_var' ) && 'products' === get_query_var( 'view' ) ) {
+        return true;
+    }
+    if ( function_exists( 'is_page_template' ) && is_page_template( 'page-products.php' ) ) {
+        return true;
+    }
+    if ( function_exists( 'is_page' ) && ( is_page( 'products' ) || is_page( 'collections' ) ) ) {
+        return true;
+    }
+    $req_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+    if ( false !== strpos( $req_uri, '/products' ) || false !== strpos( $req_uri, 'view=products' ) ) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Disable canonical redirect on Products Collection Page so live domains
+ * with a Static Front Page never redirect ?view=products back to the Homepage.
+ */
+function ftn_disable_canonical_on_products( $redirect_url ) {
+    if ( ftn_is_products_page() ) {
+        return false;
+    }
+    return $redirect_url;
+}
+add_filter( 'redirect_canonical', 'ftn_disable_canonical_on_products', 10, 1 );
+
+/**
+ * Prevent 404 status and bypass page caching on Products Page on live domains.
+ */
+function ftn_prevent_products_404() {
+    if ( ftn_is_products_page() ) {
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
+        nocache_headers();
+        global $wp_query;
+        if ( isset( $wp_query ) ) {
+            $wp_query->is_404  = false;
+            $wp_query->is_home = false;
+            $wp_query->is_page = true;
+        }
+        status_header( 200 );
+    }
+}
+add_action( 'template_redirect', 'ftn_prevent_products_404', 1 );
+
+/**
+ * Return a 100% domain-safe URL to the dedicated Products Collection Page.
+ * Uses native ?page_id=XX&view=products so it works on EVERY live domain
+ * (even without .htaccess rewrite rules AND without LiteSpeed/Hostinger serving cached Homepage).
+ */
+function ftn_products_page_url() {
+    $page_id = ftn_get_or_create_products_page_id();
+    if ( $page_id > 0 ) {
+        return add_query_arg(
+            array(
+                'page_id' => $page_id,
+                'view'    => 'products',
+            ),
+            home_url( '/' )
+        );
+    }
+    return add_query_arg( 'view', 'products', home_url( '/' ) );
+}
+/**
+ * Route dedicated Products Collection Page requests to page-products.php at highest priority.
+ */
+function ftn_route_products_template( $template ) {
+    if ( ftn_is_products_page() ) {
+        $products_template = FTN_THEME_DIR . '/page-products.php';
+        if ( file_exists( $products_template ) ) {
+            return $products_template;
+        }
+    }
+    return $template;
+}
+add_filter( 'template_include', 'ftn_route_products_template', 999999 );
 
 /**
  * Theme Setup
@@ -86,6 +238,16 @@ function ftn_enqueue_assets() {
         'FTN_DATA',
         ftn_get_homepage_data()
     );
+
+    if ( is_customize_preview() ) {
+        wp_enqueue_script(
+            'ftn-inline-editor',
+            FTN_THEME_URI . '/assets/js/customize-preview.js',
+            array( 'customize-preview', 'ftn-theme-script' ),
+            FTN_THEME_VERSION,
+            true
+        );
+    }
 }
 add_action( 'wp_enqueue_scripts', 'ftn_enqueue_assets' );
 
@@ -154,7 +316,29 @@ function ftn_get_homepage_data() {
         );
     }
 
+    $collection_schema   = ftn_get_collection_page_products_schema();
+    $collection_products = array();
+    foreach ( $collection_schema as $ckey => $cdata ) {
+        $collection_products[] = array(
+            'key'            => $ckey,
+            'id'             => $cdata['id'],
+            'title'          => ftn_mod( "prod_{$ckey}_title" ),
+            'primaryImage'   => ftn_mod( "prod_{$ckey}_primary_image" ),
+            'hoverImage'     => ftn_mod( "prod_{$ckey}_hover_image" ),
+            'specBadge'      => ftn_mod( "prod_{$ckey}_spec_badge" ),
+            'netWeight'      => ftn_mod( "prod_{$ckey}_net_weight" ),
+            'priceNumber'    => $cdata['price_number'],
+            'priceFormatted' => ftn_mod( "prod_{$ckey}_price_formatted" ),
+        );
+    }
+
     return array(
+        'pageUrls'             => array(
+            'home'           => home_url( '/' ),
+            'products'       => ftn_products_page_url(),
+            'isProductsPage' => ftn_is_products_page(),
+        ),
+        'collectionProducts'   => $collection_products,
         'brandAssets'          => array(
             'headerLogo'          => ftn_mod( 'header_logo' ),
             'footerLogo'          => ftn_mod( 'footer_logo' ),

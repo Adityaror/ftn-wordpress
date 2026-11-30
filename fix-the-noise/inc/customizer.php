@@ -295,6 +295,116 @@ function ftn_get_default_products_schema() {
 }
 
 /**
+ * Dedicated Products Collection Page Schema (Manam /collections/diwali-2026 UI)
+ */
+function ftn_get_collection_page_products_schema() {
+    $assets_uri = FTN_THEME_URI . '/assets';
+
+    return array(
+        'col_01' => array(
+            'id'            => 'ftn-col-01',
+            'label_prefix'  => 'Collection Product 01 (Braided Tweed TS)',
+            'title'         => 'FTN Pro-Shield 1/4" TS Braided Tweed Instrument Cable - 3m',
+            'primary_image' => $assets_uri . '/images/cable-ts-braided-tweed.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-ts-braided-tweed.jpg',
+            'net_weight'    => 'Net Weight: 420 g',
+            'price_number'  => 2450,
+            'mrp_formatted' => 'MRP ₹2,450',
+        ),
+        'col_02' => array(
+            'id'            => 'ftn-col-02',
+            'label_prefix'  => 'Collection Product 02 (Star-Quad XLR Box)',
+            'title'         => 'FTN Reference Star-Quad Balanced XLR Microphone Cable - 5m',
+            'primary_image' => $assets_uri . '/images/cable-xlr-starquad-box.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-xlr-starquad-box.jpg',
+            'net_weight'    => 'Net Weight: 480 g',
+            'price_number'  => 2890,
+            'mrp_formatted' => 'MRP ₹2,890',
+        ),
+        'col_03' => array(
+            'id'            => 'ftn-col-03',
+            'label_prefix'  => 'Collection Product 03 (Pedalboard Patch 3-Pc)',
+            'title'         => 'FTN Low-Profile Right-Angle Pancake Pedalboard Patch Set - 3 Pcs',
+            'primary_image' => $assets_uri . '/images/cable-pedalboard-patch-kit.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-pedalboard-patch-kit.jpg',
+            'net_weight'    => 'Net Weight: 210 g',
+            'price_number'  => 1850,
+            'mrp_formatted' => 'MRP ₹1,850',
+        ),
+        'col_04' => array(
+            'id'            => 'ftn-col-04',
+            'label_prefix'  => 'Collection Product 04 (110-Ohm AES/EBU DMX)',
+            'title'         => 'FTN 110-Ohm AES/EBU Digital & DMX512 Broadcast Interconnect - 5m',
+            'primary_image' => $assets_uri . '/images/cable-aes-digital-dmx.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-aes-digital-dmx.jpg',
+            'net_weight'    => 'Net Weight: 510 g',
+            'price_number'  => 3200,
+            'mrp_formatted' => 'MRP ₹3,200',
+        ),
+        'col_05' => array(
+            'id'            => 'ftn-col-05',
+            'label_prefix'  => 'Collection Product 05 (8-Ch Stage Snake)',
+            'title'         => 'FTN 8-Channel Analog Studio & Stage Snake Breakout Drum - 15m',
+            'primary_image' => $assets_uri . '/images/cable-multicore-stage-snake.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-multicore-stage-snake.jpg',
+            'net_weight'    => 'Net Weight: 4,200 g',
+            'price_number'  => 14500,
+            'mrp_formatted' => 'MRP ₹14,500',
+        ),
+        'col_06' => array(
+            'id'            => 'ftn-col-06',
+            'label_prefix'  => 'Collection Product 06 (Right-Angle Stage TS)',
+            'title'         => 'FTN Pro-Shield 1/4" TS Right-Angle Stage Series Guitar Lead - 6m',
+            'primary_image' => $assets_uri . '/images/cable-right-angle-ts-stage.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-right-angle-ts-stage.jpg',
+            'net_weight'    => 'Net Weight: 580 g',
+            'price_number'  => 2950,
+            'mrp_formatted' => 'MRP ₹2,950',
+        ),
+        'col_07' => array(
+            'id'            => 'ftn-col-07',
+            'label_prefix'  => 'Collection Product 07 (Studio TRS Patch Pair)',
+            'title'         => 'FTN Studio Reference Balanced 1/4" TRS Patchbay Interconnect Pair - 2m',
+            'primary_image' => $assets_uri . '/images/cable-studio-trs-patch-pair.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-studio-trs-patch-pair.jpg',
+            'net_weight'    => 'Net Weight: 460 g',
+            'price_number'  => 3650,
+            'mrp_formatted' => 'MRP ₹3,650',
+        ),
+        'col_08' => array(
+            'id'            => 'ftn-col-08',
+            'label_prefix'  => 'Collection Product 08 (5-Pin DIN MIDI Synth)',
+            'title'         => 'FTN 5-Pin DIN MIDI & Synth Clock Shielded Studio Cable - 3m',
+            'primary_image' => $assets_uri . '/images/cable-midi-din-synth-loom.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-midi-din-synth-loom.jpg',
+            'net_weight'    => 'Net Weight: 340 g',
+            'price_number'  => 2250,
+            'mrp_formatted' => 'MRP ₹2,250',
+        ),
+        'col_09' => array(
+            'id'            => 'ftn-col-09',
+            'label_prefix'  => 'Collection Product 09 (4-Pole Speakon Speaker)',
+            'title'         => 'FTN Tour-Grade 4-Pole Twist-Lock Loudspeaker Power Cable - 10m',
+            'primary_image' => $assets_uri . '/images/cable-speakon-4pole-speaker.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-speakon-4pole-speaker.jpg',
+            'net_weight'    => 'Net Weight: 1,850 g',
+            'price_number'  => 6400,
+            'mrp_formatted' => 'MRP ₹6,400',
+        ),
+        'col_10' => array(
+            'id'            => 'ftn-col-10',
+            'label_prefix'  => 'Collection Product 10 (Stereo TRS OEM Kit)',
+            'title'         => 'FTN Studio Balanced Right-Angle TRS Stereo Interconnect Kit (OEM 10-Pack)',
+            'primary_image' => $assets_uri . '/images/cable-oem-master-wooden-spool.jpg',
+            'hover_image'   => $assets_uri . '/images/cable-oem-master-wooden-spool.jpg',
+            'net_weight'    => 'Net Weight: 1,450 g',
+            'price_number'  => 18900,
+            'mrp_formatted' => 'MRP ₹18,900',
+        ),
+    );
+}
+
+/**
  * Flat map of all Customizer defaults (text, images, video, contact).
  */
 function ftn_get_customizer_defaults() {
@@ -365,7 +475,7 @@ function ftn_get_customizer_defaults() {
         'manifesto_p2'               => 'Combining 99.99% Oxygen-Free Copper (OFC), conductive carbon-PVC sub-shields, and 98% coverage braided copper spirals, our cables reject RF and electromagnetic interference across the most demanding stage, studio, and broadcast environments.',
         'manifesto_cta'              => 'INSIDE OUR ENGINEERING',
 
-        // Discover
+        // Discover (Homepage Original)
         'discover_eyebrow'           => 'PRECISION ENGINEERED LINEUP',
         'discover_heading'           => 'DISCOVER',
         'discover_tab_1_label'       => 'STUDIO & STAGE ASSEMBLIES',
@@ -373,6 +483,23 @@ function ftn_get_customizer_defaults() {
         'discover_tab_3_label'       => 'ENGINEER RECOMMENDED',
         'discover_card_cta'          => '+ Add to B2B Quote',
         'discover_oem_suffix'        => '• Custom OEM Available',
+
+        // Separate Products Collection Page (Manam /collections/diwali-2026 UI)
+        'col_banner_image'           => $assets_uri . '/images/collection-banner-audio.jpg',
+        'col_breadcrumb_home'        => 'Home',
+        'col_breadcrumb_current'     => 'Flagship Audio Cable Edit 2026',
+        'col_count_suffix'           => 'products',
+        'col_price_apply_btn'        => 'APPLY',
+        'col_price_reset_btn'        => 'Reset',
+        'col_price_label'            => 'PRICE',
+        'col_range_label'            => 'RANGE',
+        'col_range_value_text'       => 'MRP ₹1,850 – ₹18,900',
+        'col_sort_label'             => 'Sort by',
+        'col_sort_opt_1'             => 'Best selling',
+        'col_sort_opt_2'             => 'Price, low to high',
+        'col_sort_opt_3'             => 'Price, high to low',
+        'col_card_cta'               => '+ Add to cart',
+        'col_tax_label'              => '(Incl. of Taxes)',
 
         // Craft Timeline
         'craft_eyebrow'              => 'OUR MANUFACTURING CRAFT',
@@ -540,6 +667,15 @@ function ftn_get_customizer_defaults() {
         $defaults[ "prod_{$pkey}_sub_spec" ]        = $pdata['sub_spec'];
     }
 
+    // Add Separate Collection Page Product keys
+    foreach ( ftn_get_collection_page_products_schema() as $ckey => $cdata ) {
+        $defaults[ "prod_{$ckey}_title" ]           = $cdata['title'];
+        $defaults[ "prod_{$ckey}_primary_image" ]   = $cdata['primary_image'];
+        $defaults[ "prod_{$ckey}_hover_image" ]     = $cdata['hover_image'];
+        $defaults[ "prod_{$ckey}_net_weight" ]      = $cdata['net_weight'];
+        $defaults[ "prod_{$ckey}_price_formatted" ] = $cdata['mrp_formatted'];
+    }
+
     return $defaults;
 }
 
@@ -551,10 +687,23 @@ function ftn_mod( $key ) {
     $default  = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
     $val      = get_theme_mod( $key, $default );
 
+    if ( '' === $val || false === $val || null === $val ) {
+        $val = $default;
+    }
+
     if ( is_numeric( $val ) && ( false !== strpos( $key, '_image' ) || false !== strpos( $key, '_logo' ) || false !== strpos( $key, '_video' ) || false !== strpos( $key, '_bg' ) ) ) {
         $resolved = wp_get_attachment_url( (int) $val );
         if ( $resolved ) {
             return $resolved;
+        }
+        return $default;
+    }
+
+    // Rewrite any saved theme asset URL from another domain/localhost to current live domain FTN_THEME_URI
+    if ( is_string( $val ) && false !== strpos( $val, '/wp-content/themes/fix-the-noise/assets/' ) ) {
+        $parts = explode( '/wp-content/themes/fix-the-noise/assets/', $val, 2 );
+        if ( isset( $parts[1] ) ) {
+            $val = FTN_THEME_URI . '/assets/' . $parts[1];
         }
     }
 
@@ -620,6 +769,10 @@ function ftn_customize_register( $wp_customize ) {
             'label' => __( 'Brand Manifesto Background Artwork', 'fix-the-noise' ),
             'type'  => 'image',
         ),
+        'col_banner_image'       => array(
+            'label' => __( 'Products Page Collection Banner (1800x446)', 'fix-the-noise' ),
+            'type'  => 'image',
+        ),
         'craft_s1_image'         => array(
             'label' => __( 'Manufacturing Craft Step 01 Image', 'fix-the-noise' ),
             'type'  => 'image',
@@ -665,6 +818,13 @@ function ftn_customize_register( $wp_customize ) {
         );
         $media_controls[ "prod_{$pkey}_hover_image" ]   = array(
             'label' => $pdata['label_prefix'] . ' — Hover Image',
+            'type'  => 'image',
+        );
+    }
+
+    foreach ( ftn_get_collection_page_products_schema() as $ckey => $cdata ) {
+        $media_controls[ "prod_{$ckey}_primary_image" ] = array(
+            'label' => '📦 Products Page: ' . $cdata['label_prefix'] . ' — Image',
             'type'  => 'image',
         );
     }
@@ -794,4 +954,71 @@ function ftn_customize_preview_js() {
     );
 }
 add_action( 'customize_preview_init', 'ftn_customize_preview_js' );
+
+/**
+ * Inject 1-Click Page Switcher (Homepage vs Products Page) into Customizer Left Sidebar
+ */
+function ftn_customize_controls_page_switcher() {
+    $home_url     = esc_url( home_url( '/' ) );
+    $products_url = esc_url( ftn_products_page_url() );
+    ?>
+    <script>
+    (function() {
+        if (typeof wp === 'undefined' || !wp.customize) return;
+        wp.customize.bind('ready', function() {
+            var infoSection = document.getElementById('customize-info');
+            if (!infoSection || document.getElementById('ftn-sidebar-page-switcher')) return;
+
+            var box = document.createElement('div');
+            box.id = 'ftn-sidebar-page-switcher';
+            box.style.cssText = 'padding:12px 15px;background:#121212;color:#fff;border-bottom:2px solid #00b9e4;';
+            box.innerHTML =
+                '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#00b9e4;margin-bottom:8px;">📄 Select Page to Edit Live:</div>' +
+                '<div style="display:flex;gap:8px;">' +
+                    '<button type="button" id="ftn-cust-go-home" class="button" style="flex:1;background:#282828;color:#fff;border-color:#444;font-weight:600;">🏠 Homepage</button>' +
+                    '<button type="button" id="ftn-cust-go-products" class="button" style="flex:1;background:#D3322A;color:#fff;border-color:#D3322A;font-weight:600;">🔌 Products Page</button>' +
+                '</div>';
+
+            infoSection.parentNode.insertBefore(box, infoSection.nextSibling);
+
+            var btnHome = document.getElementById('ftn-cust-go-home');
+            var btnProds = document.getElementById('ftn-cust-go-products');
+            var homeUrl = <?php echo wp_json_encode( $home_url ); ?>;
+            var prodsUrl = <?php echo wp_json_encode( $products_url ); ?>;
+
+            function updateActiveButtons(url) {
+                var isProd = url && (url.indexOf('view=products') !== -1 || url.indexOf('/products') !== -1);
+                if (btnHome && btnProds) {
+                    btnHome.style.background = isProd ? '#282828' : '#D3322A';
+                    btnHome.style.borderColor = isProd ? '#444' : '#D3322A';
+                    btnProds.style.background = isProd ? '#D3322A' : '#282828';
+                    btnProds.style.borderColor = isProd ? '#D3322A' : '#444';
+                }
+            }
+
+            if (wp.customize.previewer && wp.customize.previewer.previewUrl) {
+                updateActiveButtons(wp.customize.previewer.previewUrl.get());
+                wp.customize.previewer.previewUrl.bind(updateActiveButtons);
+            }
+
+            if (btnHome) {
+                btnHome.addEventListener('click', function() {
+                    if (wp.customize.previewer && wp.customize.previewer.previewUrl) {
+                        wp.customize.previewer.previewUrl.set(homeUrl);
+                    }
+                });
+            }
+            if (btnProds) {
+                btnProds.addEventListener('click', function() {
+                    if (wp.customize.previewer && wp.customize.previewer.previewUrl) {
+                        wp.customize.previewer.previewUrl.set(prodsUrl);
+                    }
+                });
+            }
+        });
+    })();
+    </script>
+    <?php
+}
+add_action( 'customize_controls_print_footer_scripts', 'ftn_customize_controls_page_switcher' );
 

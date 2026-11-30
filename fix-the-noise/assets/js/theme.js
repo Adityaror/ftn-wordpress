@@ -7,6 +7,7 @@
 
   var data = window.FTN_DATA || {};
   var discoverTabs = data.discoverTabs || [];
+  var collectionProducts = data.collectionProducts || [];
   var craftSteps = data.craftTimelineSteps || [];
   var endorsements = data.industryEndorsements || [];
   var uiStrings = data.uiStrings || {};
@@ -20,6 +21,11 @@
         });
       }
     });
+    if (Array.isArray(collectionProducts)) {
+      collectionProducts.forEach(function (cp) {
+        list.push(cp);
+      });
+    }
     return list;
   }
 
@@ -42,7 +48,9 @@
 
   function updateHeaderAppearance() {
     if (!headerEl) return;
-    var isSolid = isScrolled || isHeaderHovered || hasActiveDropdown || mobileMenuOpen;
+    var forceSolid = headerEl.getAttribute('data-force-solid') === 'true';
+    var isSolid =
+      forceSolid || isScrolled || isHeaderHovered || hasActiveDropdown || mobileMenuOpen;
     if (isSolid) {
       headerEl.className =
         'fixed top-0 left-0 right-0 z-50 h-[78px] xl:h-[92.5px] transition-colors duration-200 bg-[#121212] text-white shadow-[0_6px_24px_rgba(0,0,0,0.35)] border-b border-[#262626]';
@@ -281,25 +289,115 @@
   }
 
   /* ========================================================================
-   * 3. DISCOVER SECTION TABS
+   * 3. HOMEPAGE DISCOVER TABS & SEPARATE PRODUCTS COLLECTION PAGE FACETS
    * ======================================================================== */
+  // Bento cards navigation to separate Products Collection Page
+  document.querySelectorAll('.ftn-bento-card[data-navigate-url]').forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      if (
+        e.target.closest('.ftn-editable') ||
+        e.target.closest('[data-ftn-setting]')
+      ) {
+        return;
+      }
+      var isCustomizer =
+        typeof window.parent !== 'undefined' &&
+        typeof window.parent.wp !== 'undefined' &&
+        typeof window.parent.wp.customize !== 'undefined';
+      if (isCustomizer) return;
+      var url = card.getAttribute('data-navigate-url');
+      if (url) window.location.href = url;
+    });
+  });
+
   var discoverTabBtns = document.querySelectorAll('.ftn-discover-tab-btn');
   var discoverPanels = document.querySelectorAll('.ftn-discover-panel');
+  var collectionGrid = document.getElementById('ftn-collection-grid');
+  var collectionCards = Array.prototype.slice.call(
+    document.querySelectorAll('.ftn-collection-card')
+  );
+  var productCountEl = document.getElementById('ftn-collection-product-count');
+  var priceRangeSlider = document.getElementById('ftn-price-range-slider');
+  var priceRangeDisplay = document.getElementById('ftn-price-range-display');
+  var priceApplyBtn = document.getElementById('ftn-price-apply-btn');
+  var priceApplyLabel = document.getElementById('ftn-price-apply-label');
+  var priceResetBtn = document.getElementById('ftn-price-reset-btn');
+  var sortPopoverTrigger = document.getElementById('ftn-sort-popover-trigger');
+  var sortPopoverMenu = document.getElementById('ftn-sort-popover-menu');
+  var sortPopoverClose = document.getElementById('ftn-sort-popover-close');
+  var sortSelectedLabel = document.getElementById('ftn-sort-selected-label');
+  var sortChevron = document.getElementById('ftn-sort-chevron');
+  var sortOptionBtns = document.querySelectorAll('.ftn-sort-option');
+
+  var currentDiscoverTab = 'all';
+  var pendingMaxPrice = 18900;
+  var currentMaxPrice = 18900;
+  var currentSortBy = 'best-selling';
+
+  // Store original DOM order index on each card
+  collectionCards.forEach(function (card, idx) {
+    card.dataset.origIndex = String(idx);
+  });
+
+  function updateCollectionGrid() {
+    if (!collectionGrid) return;
+
+    var visibleCards = [];
+    collectionCards.forEach(function (card) {
+      var tab = card.getAttribute('data-product-tab');
+      var price = parseInt(card.getAttribute('data-product-price') || '0', 10);
+      var matchTab = currentDiscoverTab === 'all' || tab === currentDiscoverTab;
+      var matchPrice = price <= currentMaxPrice;
+      if (matchTab && matchPrice) {
+        card.classList.remove('hidden');
+        card.classList.add('flex');
+        visibleCards.push(card);
+      } else {
+        card.classList.remove('flex');
+        card.classList.add('hidden');
+      }
+    });
+
+    // Sort visible cards
+    var sorted = visibleCards.slice().sort(function (a, b) {
+      var pa = parseInt(a.getAttribute('data-product-price') || '0', 10);
+      var pb = parseInt(b.getAttribute('data-product-price') || '0', 10);
+      if (currentSortBy === 'price-ascending') return pa - pb;
+      if (currentSortBy === 'price-descending') return pb - pa;
+      return (
+        parseInt(a.dataset.origIndex || '0', 10) -
+        parseInt(b.dataset.origIndex || '0', 10)
+      );
+    });
+
+    sorted.forEach(function (card) {
+      collectionGrid.appendChild(card);
+    });
+
+    var productCountNumEl = document.getElementById('ftn-collection-product-count-num');
+    if (productCountNumEl) {
+      productCountNumEl.textContent = String(visibleCards.length);
+    } else if (productCountEl) {
+      var c = visibleCards.length;
+      productCountEl.textContent = c + ' ' + (c === 1 ? 'product' : 'products');
+    }
+  }
 
   function activateDiscoverTab(tabId) {
+    currentDiscoverTab = tabId || 'all';
     discoverTabBtns.forEach(function (b) {
-      var active = b.getAttribute('data-discover-tab') === tabId;
+      var active = b.getAttribute('data-discover-tab') === currentDiscoverTab;
       var bar = b.querySelector('.ftn-discover-tab-bar');
       b.setAttribute('aria-selected', active ? 'true' : 'false');
       if (active) {
         b.classList.remove('text-[#282828]/60', 'hover:text-[#282828]');
-        b.classList.add('text-[#282828]', 'font-semibold');
+        b.classList.add('text-[#282828]', 'font-bold');
         if (bar) {
           bar.classList.remove('scale-x-0');
           bar.classList.add('scale-x-100');
         }
       } else {
-        b.classList.remove('text-[#282828]', 'font-semibold');
+        b.classList.remove('text-[#282828]', 'font-bold');
         b.classList.add('text-[#282828]/60', 'hover:text-[#282828]');
         if (bar) {
           bar.classList.remove('scale-x-100');
@@ -308,16 +406,142 @@
       }
     });
 
-    discoverPanels.forEach(function (panel) {
-      var active = panel.getAttribute('data-discover-panel') === tabId;
-      panel.classList.toggle('hidden', !active);
-      panel.classList.toggle('grid', active);
-    });
+    if (discoverPanels.length > 0) {
+      discoverPanels.forEach(function (panel) {
+        var isMatch = panel.getAttribute('data-discover-panel') === currentDiscoverTab;
+        panel.classList.toggle('hidden', !isMatch);
+      });
+    }
+
+    updateCollectionGrid();
   }
 
   discoverTabBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       activateDiscoverTab(btn.getAttribute('data-discover-tab'));
+    });
+  });
+
+  function updateApplyButtonState() {
+    if (!priceApplyBtn) return;
+    var hasUnapplied = pendingMaxPrice !== currentMaxPrice;
+    if (hasUnapplied) {
+      priceApplyBtn.classList.remove('bg-[#282828]', 'border-[#282828]');
+      priceApplyBtn.classList.add('bg-[#D3322A]', 'border-[#D3322A]');
+    } else {
+      priceApplyBtn.classList.remove('bg-[#D3322A]', 'border-[#D3322A]');
+      priceApplyBtn.classList.add('bg-[#282828]', 'border-[#282828]');
+    }
+    if (priceResetBtn) {
+      priceResetBtn.classList.toggle('hidden', currentMaxPrice >= 18900);
+    }
+  }
+
+  if (priceRangeSlider) {
+    priceRangeSlider.addEventListener('input', function (e) {
+      pendingMaxPrice = parseInt(e.target.value, 10) || 18900;
+      if (priceRangeDisplay) {
+        priceRangeDisplay.textContent =
+          'MRP ₹1,850 – ₹' + pendingMaxPrice.toLocaleString('en-IN');
+      }
+      updateApplyButtonState();
+    });
+  }
+
+  if (priceApplyBtn) {
+    priceApplyBtn.addEventListener('click', function (e) {
+      if (
+        e.target.closest('.ftn-editable') &&
+        typeof window.parent !== 'undefined' &&
+        typeof window.parent.wp !== 'undefined' &&
+        typeof window.parent.wp.customize !== 'undefined'
+      ) {
+        return;
+      }
+      currentMaxPrice = pendingMaxPrice;
+      updateCollectionGrid();
+      updateApplyButtonState();
+
+      if (priceApplyLabel) {
+        var origText = priceApplyLabel.getAttribute('data-orig-text') || priceApplyLabel.textContent || 'APPLY';
+        priceApplyLabel.setAttribute('data-orig-text', origText);
+        priceApplyLabel.textContent = 'APPLIED ✓';
+        setTimeout(function () {
+          priceApplyLabel.textContent = origText;
+        }, 1100);
+      }
+    });
+  }
+
+  if (priceResetBtn) {
+    priceResetBtn.addEventListener('click', function () {
+      pendingMaxPrice = 18900;
+      currentMaxPrice = 18900;
+      if (priceRangeSlider) priceRangeSlider.value = '18900';
+      if (priceRangeDisplay) {
+        priceRangeDisplay.textContent = 'MRP ₹1,850 – ₹18,900';
+      }
+      updateCollectionGrid();
+      updateApplyButtonState();
+    });
+  }
+
+  function setSortPopoverOpen(open) {
+    if (!sortPopoverMenu) return;
+    sortPopoverMenu.classList.toggle('hidden', !open);
+    if (sortPopoverTrigger) {
+      sortPopoverTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (sortChevron) {
+      sortChevron.classList.toggle('rotate-180', open);
+    }
+  }
+
+  if (sortPopoverTrigger && sortPopoverMenu) {
+    sortPopoverTrigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isHidden = sortPopoverMenu.classList.contains('hidden');
+      setSortPopoverOpen(isHidden);
+    });
+  }
+  if (sortPopoverClose) {
+    sortPopoverClose.addEventListener('click', function () {
+      setSortPopoverOpen(false);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (
+      sortPopoverMenu &&
+      !sortPopoverMenu.classList.contains('hidden') &&
+      !sortPopoverMenu.contains(e.target) &&
+      e.target !== sortPopoverTrigger
+    ) {
+      setSortPopoverOpen(false);
+    }
+  });
+
+  sortOptionBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentSortBy = btn.getAttribute('data-sort-value') || 'best-selling';
+      var label = btn.getAttribute('data-sort-label') || 'Best selling';
+      if (sortSelectedLabel) sortSelectedLabel.textContent = label;
+
+      sortOptionBtns.forEach(function (other) {
+        var sel = other === btn;
+        var chk = other.querySelector('.ftn-sort-check');
+        if (sel) {
+          other.classList.add('bg-[#F5EFEA]', 'text-[#121212]', 'font-semibold');
+          other.classList.remove('text-[#282828]/85');
+          if (chk) chk.classList.remove('hidden');
+        } else {
+          other.classList.remove('bg-[#F5EFEA]', 'text-[#121212]', 'font-semibold');
+          other.classList.add('text-[#282828]/85');
+          if (chk) chk.classList.add('hidden');
+        }
+      });
+
+      setSortPopoverOpen(false);
+      updateCollectionGrid();
     });
   });
 
@@ -871,6 +1095,14 @@
 
   document.querySelectorAll('[data-add-product]').forEach(function (el) {
     el.addEventListener('click', function (e) {
+      var isCustomizer =
+        typeof window.parent !== 'undefined' &&
+        typeof window.parent.wp !== 'undefined' &&
+        typeof window.parent.wp.customize !== 'undefined';
+      if (isCustomizer) {
+        // Inside Customizer, clicking product image opens Media Uploader and clicking text edits inline
+        return;
+      }
       e.stopPropagation();
       var productId = el.getAttribute('data-add-product');
       var product = findProductById(productId);

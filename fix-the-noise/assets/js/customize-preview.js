@@ -1,11 +1,13 @@
 /**
  * FIX THE NOISE — Customizer Direct On-Page Visual Editor & Image/Video Manager
- * Matches hcm-theme UX:
+ * Matches hcm-theme UX across BOTH Homepage and Dedicated Products Page:
  * 1) Every [data-ftn-setting] text element is directly contenteditable="true" on the page
  *    with cyan dashed hover outline (#00b9e4) and yellow focus outline (#fedb00).
  * 2) Typing syncs directly to window.parent.wp.customize(key).set(val) -> Publish button.
  * 3) Clicking any photo or hero video area (.ftn-editable-image-container) focuses its
  *    control in the left sidebar ("Website Images & Media") and opens the Media Uploader.
+ * 4) Floating Page Switcher bar lets the user switch between editing the Homepage and
+ *    editing the Dedicated Products Page in 1 click inside Appearance -> Customize.
  */
 (function () {
   'use strict';
@@ -19,8 +21,14 @@
     if (!isCustomizer) return;
 
     var customize = window.parent.wp.customize;
+    var ftnData = window.FTN_DATA || {};
+    var pageUrls = ftnData.pageUrls || {};
+    var isProductsPage =
+      Boolean(pageUrls.isProductsPage) ||
+      window.location.search.indexOf('view=products') !== -1 ||
+      window.location.pathname.indexOf('/products') !== -1;
 
-    // 1. Inject exact hcm-inline-editor hover & focus outline styling
+    // 1. Inject exact hcm-inline-editor hover & focus outline styling + Page Switcher styles
     if (!document.getElementById('ftn-inline-editor-styles')) {
       var style = document.createElement('style');
       style.id = 'ftn-inline-editor-styles';
@@ -42,7 +50,16 @@
         '  border-radius: 4px;',
         '}',
         '.ftn-editable-image-container {',
-        '  cursor: pointer;',
+        '  cursor: pointer !important;',
+        '  transition: box-shadow 0.15s ease;',
+        '}',
+        '.ftn-editable-image-container:hover {',
+        '  box-shadow: inset 0 0 0 3px #00b9e4;',
+        '}',
+        /* Always reveal desktop + Add to cart button inside Customizer on Products Page so its text can be edited easily */
+        '.product-item__quick-form {',
+        '  opacity: 1 !important;',
+        '  transform: translateY(0) !important;',
         '}',
       ].join('\n');
       document.head.appendChild(style);
@@ -80,8 +97,9 @@
       var prodMatch = key.match(
         /^prod_([a-z0-9_]+)_(title|primary_image|hover_image|spec_badge|shielding_tag|net_weight|price_formatted|sub_spec)$/
       );
-      if (prodMatch && Array.isArray(d.discoverTabs)) {
-        var pKey = prodMatch[1].replace(/_/g, '-');
+      if (prodMatch) {
+        var rawKey = prodMatch[1];
+        var pKey = rawKey.replace(/_/g, '-');
         var propMap = {
           title: 'title',
           primary_image: 'primaryImage',
@@ -93,14 +111,36 @@
           sub_spec: 'subSpec',
         };
         var prop = propMap[prodMatch[2]];
-        d.discoverTabs.forEach(function (tab) {
-          if (!Array.isArray(tab.products)) return;
-          tab.products.forEach(function (prod) {
-            if (prod.id === 'ftn-' + pKey && prop) {
-              prod[prop] = val;
+        if (Array.isArray(d.discoverTabs)) {
+          d.discoverTabs.forEach(function (tab) {
+            if (!Array.isArray(tab.products)) return;
+            tab.products.forEach(function (prod) {
+              if (prod.id === 'ftn-' + pKey && prop) {
+                prod[prop] = val;
+              }
+            });
+          });
+        }
+        if (Array.isArray(d.collectionProducts)) {
+          d.collectionProducts.forEach(function (cprod) {
+            if (cprod.id === 'ftn-' + pKey && prop) {
+              cprod[prop] = val;
             }
           });
-        });
+        }
+
+        // If price_formatted changed on a collection card, also update data-product-price numeric attribute
+        if (prodMatch[2] === 'price_formatted') {
+          var numericPrice = parseInt(String(val).replace(/[^0-9]/g, ''), 10);
+          if (!isNaN(numericPrice) && numericPrice > 0) {
+            var cardEl = document.querySelector(
+              '.ftn-collection-card[data-product-order="' + rawKey + '"]'
+            );
+            if (cardEl) {
+              cardEl.setAttribute('data-product-price', String(numericPrice));
+            }
+          }
+        }
       }
 
       if (d.uiStrings && key in d.uiStrings) {
@@ -118,8 +158,7 @@
       el.setAttribute('contenteditable', 'true');
       el.setAttribute('spellcheck', 'false');
 
-      // Clicking editable text inside links/CTAs/cards places caret without triggering modals/navigation,
-      // while tab/step switchers still switch cleanly so the user can edit their content!
+      // Clicking editable text inside links/CTAs/cards places caret without triggering modals/navigation
       el.addEventListener('click', function (e) {
         if (el.tagName === 'A' || el.closest('a')) {
           e.preventDefault();
@@ -138,6 +177,13 @@
         if (!key) return;
         var val = el.innerText.replace(/\r?\n/g, ' ').trim();
         syncValueIntoRuntimeData(key, val);
+
+        // Keep any other elements sharing the same data-ftn-setting key in sync (e.g. col_card_cta, col_tax_label)
+        document.querySelectorAll('[data-ftn-setting="' + key + '"]').forEach(function (other) {
+          if (other !== el && other.innerText !== val) {
+            other.innerText = val;
+          }
+        });
 
         if (customize.has(key)) {
           customize(key).set(val);

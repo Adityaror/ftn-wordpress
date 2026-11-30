@@ -9,9 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-$ftn_data     = ftn_get_homepage_data();
-$brand_assets = $ftn_data['brandAssets'];
-$nav_items    = $ftn_data['navigationItems'];
+$ftn_data        = ftn_get_homepage_data();
+$brand_assets    = $ftn_data['brandAssets'];
+$nav_items       = $ftn_data['navigationItems'];
+$is_products_pg  = ftn_is_products_page();
+$products_pg_url = ftn_products_page_url();
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -30,7 +32,8 @@ $nav_items    = $ftn_data['navigationItems'];
     <!-- Sticky Transparent-to-Solid Obsidian Header with Official FIX THE NOISE Logo & Multi-Level Flyout Dropdowns -->
     <header
         id="ftn-header"
-        class="fixed top-0 left-0 right-0 z-50 h-[78px] xl:h-[92.5px] transition-colors duration-200 bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white"
+        data-force-solid="<?php echo $is_products_pg ? 'true' : 'false'; ?>"
+        class="fixed top-0 left-0 right-0 z-50 h-[78px] xl:h-[92.5px] transition-colors duration-200 <?php echo $is_products_pg ? 'bg-[#121212] text-white shadow-[0_6px_24px_rgba(0,0,0,0.35)] border-b border-[#262626]' : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white'; ?>"
     >
         <div class="max-w-[1600px] mx-auto h-full px-5 md:px-10 flex items-center justify-between">
             <!-- Mobile Left Hamburger + Official FIX THE NOISE Logo -->
@@ -46,7 +49,10 @@ $nav_items    = $ftn_data['navigationItems'];
                     </svg>
                 </button>
 
-                <div class="flex items-center gap-3 shrink-0 cursor-pointer">
+                <a
+                    href="<?php echo esc_url( home_url( '/' ) ); ?>"
+                    class="flex items-center gap-3 shrink-0 cursor-pointer"
+                >
                     <img
                         src="<?php echo esc_url( $brand_assets['headerLogo'] ); ?>"
                         alt="<?php echo esc_attr( ftn_mod( 'brand_name' ) ); ?> Logo"
@@ -64,7 +70,7 @@ $nav_items    = $ftn_data['navigationItems'];
                             class="font-infini text-[10px] uppercase tracking-[2px] text-[#D3322A] mt-1"
                         ><?php echo esc_html( ftn_mod( 'brand_tagline' ) ); ?></span>
                     </div>
-                </div>
+                </a>
             </div>
 
             <!-- Center Desktop Navigation (8 Items with Multi-Level Flyout Dropdowns) -->
@@ -77,8 +83,7 @@ $nav_items    = $ftn_data['navigationItems'];
                         data-has-dropdown="<?php echo $has_dropdown ? 'true' : 'false'; ?>"
                     >
                         <a
-                            href="#"
-                            onclick="return false;"
+                            href="<?php echo esc_url( $products_pg_url ); ?>"
                             class="font-heroine text-[15px] tracking-[0.2px] text-white py-1 link-animated cursor-pointer ftn-nav-trigger"
                         >
                             <span data-ftn-setting="<?php echo esc_attr( $item['setting_key'] ); ?>"><?php echo esc_html( $item['label'] ); ?></span>
@@ -96,8 +101,7 @@ $nav_items    = $ftn_data['navigationItems'];
                                             data-has-nested="<?php echo $has_nested ? 'true' : 'false'; ?>"
                                         >
                                             <a
-                                                href="#"
-                                                onclick="return false;"
+                                                href="<?php echo esc_url( $products_pg_url ); ?>"
                                                 class="ftn-sub-trigger w-full text-left flex items-center justify-between px-6 py-2.5 text-[14px] font-infini leading-[1.45] transition-colors text-[#282828]/85 hover:text-[#121212] hover:bg-[#F5EFEA]/60"
                                             >
                                                 <span class="flex items-center">
@@ -124,8 +128,7 @@ $nav_items    = $ftn_data['navigationItems'];
                                                         <?php foreach ( $sub['children'] as $leaf ) : ?>
                                                             <li>
                                                                 <a
-                                                                    href="#"
-                                                                    onclick="return false;"
+                                                                    href="<?php echo esc_url( $products_pg_url ); ?>"
                                                                     class="w-full text-left block px-6 py-2.5 text-[14px] font-infini text-[#282828]/85 hover:text-[#D3322A] hover:bg-[#F5EFEA]/60 transition-colors"
                                                                 >
                                                                     <span data-ftn-setting="<?php echo esc_attr( $leaf['setting_key'] ); ?>"><?php echo esc_html( $leaf['label'] ); ?></span>
@@ -248,13 +251,12 @@ $nav_items    = $ftn_data['navigationItems'];
                 ?>
                     <div class="py-3.5 ftn-mobile-accordion-item">
                         <div class="flex items-center justify-between">
-                            <button
-                                type="button"
-                                class="ftn-mobile-acc-trigger font-heroine text-[18px] text-[#282828] text-left"
-                                data-has-children="<?php echo $has_children ? 'true' : 'false'; ?>"
+                            <a
+                                href="<?php echo esc_url( $products_pg_url ); ?>"
+                                class="ftn-mobile-acc-link font-heroine text-[18px] text-[#282828] text-left"
                             >
                                 <span data-ftn-setting="<?php echo esc_attr( $item['setting_key'] ); ?>"><?php echo esc_html( $item['label'] ); ?></span>
-                            </button>
+                            </a>
                             <?php if ( $has_children ) : ?>
                                 <button
                                     type="button"
@@ -274,10 +276,9 @@ $nav_items    = $ftn_data['navigationItems'];
                                 ?>
                                     <li class="py-1 ftn-mobile-sub-accordion-item">
                                         <div class="flex items-center justify-between">
-                                            <button
-                                                type="button"
-                                                class="ftn-mobile-sub-trigger text-[14px] font-infini text-[#282828]/90 flex items-center text-left"
-                                                data-has-sub-children="<?php echo $has_sub_children ? 'true' : 'false'; ?>"
+                                            <a
+                                                href="<?php echo esc_url( $products_pg_url ); ?>"
+                                                class="text-[14px] font-infini text-[#282828]/90 flex items-center text-left"
                                             >
                                                 <span data-ftn-setting="<?php echo esc_attr( $sub['setting_key'] ); ?>"><?php echo esc_html( $sub['label'] ); ?></span>
                                                 <?php if ( isset( $sub['badge'] ) && '' !== $sub['badge'] ) : ?>
@@ -286,7 +287,7 @@ $nav_items    = $ftn_data['navigationItems'];
                                                         class="ml-2 bg-[#D3322A] text-white text-[10px] px-2 py-0.5 rounded-full"
                                                     ><?php echo esc_html( $sub['badge'] ); ?></span>
                                                 <?php endif; ?>
-                                            </button>
+                                            </a>
 
                                             <?php if ( $has_sub_children ) : ?>
                                                 <button
@@ -303,12 +304,12 @@ $nav_items    = $ftn_data['navigationItems'];
                                             <ul class="ftn-mobile-sub-panel hidden mt-2 pl-3 space-y-1.5 border-l border-[#DED9D5]/70">
                                                 <?php foreach ( $sub['children'] as $leaf ) : ?>
                                                     <li>
-                                                        <button
-                                                            type="button"
+                                                        <a
+                                                            href="<?php echo esc_url( $products_pg_url ); ?>"
                                                             class="ftn-mobile-leaf-close block py-1 text-[13px] font-infini text-[#282828]/75 hover:text-[#121212] text-left"
                                                         >
                                                             <span data-ftn-setting="<?php echo esc_attr( $leaf['setting_key'] ); ?>"><?php echo esc_html( $leaf['label'] ); ?></span>
-                                                        </button>
+                                                        </a>
                                                     </li>
                                                 <?php endforeach; ?>
                                             </ul>
